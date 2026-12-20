@@ -1,0 +1,1 @@
+javascript:(function(){let s=document.createElement("script");s.src="https://bilalnixx786-jpg.github.io/Bookmarklet/script.js?"+Date.now();document.body.appendChild(s)})()
