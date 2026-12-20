@@ -84,5 +84,5 @@ function verify(){const v=document.getElementById('code').value.trim();if(v.toUp
 if(localStorage.getItem('qx_demo_activated')==='1'){document.getElementById('license').textContent='DEMO LICENSE ACTIVE';}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
-</body>
+</body><script src="script.js"></script>
 </html>
