@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071326">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QX MODESHIFT">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>QX MODESHIFT</title>
+<style>
+:root{color-scheme:dark;--cyan:#35d9f2;--green:#39f56a;--bg:#06101e;--panel:#11172e;--muted:#b9c4df}
+*{box-sizing:border-box} body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 15%,#10344a 0,#071326 42%,#160d2d 100%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f5f7ff;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+main{max-width:520px;margin:0 auto;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:22px 0}
+.shell{width:100%;border:1px solid #226078;border-radius:30px;padding:26px 18px 20px;background:linear-gradient(155deg,#071b2cdd,#11102ddd);box-shadow:0 0 34px #00c9ff18}
+.logo{width:142px;height:142px;margin:0 auto 20px;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(circle,#103b26,#07101c 68%);border:4px solid transparent;background-clip:padding-box;outline:3px solid #37e85c;box-shadow:0 0 25px #16e95c77,0 0 40px #37c9ff55;color:#55ff74;font-weight:1000;font-size:27px;line-height:1.0;text-shadow:0 0 12px #39ff70}
+h1{text-align:center;color:var(--cyan);font-size:27px;letter-spacing:2px;margin:0 0 12px;font-weight:900}
+.tag{text-align:center;color:var(--cyan);font-weight:900;letter-spacing:1.5px;font-size:13px;line-height:1.5}
+.sub{text-align:center;color:#d7d5f5;margin:10px 0 22px;font-size:15px}
+.banner{padding:16px 12px;border-radius:19px;text-align:center;background:linear-gradient(100deg,#103a52,#3b245e);border:1px solid #7655c8;box-shadow:0 0 22px #22c8f533;margin-bottom:18px;font-weight:900}
+.banner small{display:block;color:var(--cyan);letter-spacing:1px;margin-top:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tile{border:1px solid #243b66;border-radius:16px;background:#11172e;padding:14px 7px;text-align:center;font-weight:700;font-size:13px;min-height:54px;display:grid;place-items:center}
+.wide{grid-column:1/-1}
+button{font:inherit;cursor:pointer}
+.primary{border:0;width:100%;padding:17px;border-radius:18px;margin-top:22px;background:linear-gradient(100deg,#25d3e8,#9651f5);color:#071326;font-size:16px;font-weight:1000;letter-spacing:2px;box-shadow:0 0 25px #30cfff55}
+.skip{display:block;margin:12px auto 0;background:none;border:0;color:#aeb4d0;font-weight:900;letter-spacing:2px;padding:10px}
+.screen{display:none}.screen.active{display:block}
+input{width:100%;padding:14px;border:1px solid #315079;border-radius:12px;background:#080d20;color:white;text-align:center;font-size:16px;margin:12px 0}
+.back{background:#25385d;color:white;border:0;border-radius:12px;padding:12px 18px;margin-top:12px}
+.card{background:#111a35;border:1px solid #263e68;border-radius:18px;padding:18px;margin:12px 0}
+.balance{font-size:34px;color:var(--green);font-weight:900;margin:7px 0}
+.note{font-size:12px;color:var(--muted)}
+.status{color:var(--green);font-size:12px;font-weight:800;letter-spacing:1px}
+.msg{min-height:20px;text-align:center;color:#ff8c8c;font-size:13px}
+@media(max-width:360px){.shell{padding:20px 13px}.logo{width:120px;height:120px}h1{font-size:23px}.tile{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<section class="shell">
+ <div id="intro" class="screen active">
+  <div class="logo">QX<br>MODE<br><span style="font-size:14px">SHIFT</span></div>
+  <h1>QX MODESHIFT</h1>
+  <div class="tag">SHOW YOUR BALANCE. BUILD YOUR BRAND.</div>
+  <p class="sub">From Demo to Live – Experience the Difference.</p>
+  <div class="banner">⚡ ACTIVATE ONCE. USE ALL MONTH.<small>NO MORE DAILY LOGIN TENSION!</small></div>
+  <div class="grid">
+   <div class="tile">🚀 Demo to Live</div><div class="tile">📊 Premium Dashboard</div>
+   <div class="tile">🔑 One-Time Activation</div><div class="tile">📅 Monthly Access</div>
+   <div class="tile">⚙️ Background Session</div><div class="tile">🔄 Refresh Persistence</div>
+   <div class="tile">💻 PC Support</div><div class="tile">📱 Mobile Support</div>
+   <div class="tile wide">🔒 Secure License Verification</div>
+  </div>
+  <button class="primary" onclick="show('activate')">GET STARTED</button>
+  <button class="skip" onclick="show('dashboard')">SKIP INTRO</button>
+ </div>
+ <div id="activate" class="screen">
+  <h1>🔐 LICENSE ACTIVATION</h1>
+  <p class="sub">Enter the demo access code to open the sample dashboard.</p>
+  <input id="code" placeholder="Demo access code" autocomplete="off">
+  <button class="primary" onclick="verify()">VERIFY</button>
+  <div class="msg" id="message"></div>
+  <button class="skip" onclick="show('intro')">BACK</button>
+ </div>
+ <div id="dashboard" class="screen">
+  <h1>QX MODESHIFT</h1>
+  <div class="status" id="license">PREVIEW DASHBOARD</div>
+  <div class="card"><div style="color:var(--cyan);font-weight:900">ACCOUNT OVERVIEW</div><p class="note">Sample balance</p><div class="balance">$1,250.00</div><div class="note">Demo data only • No broker connection</div></div>
+  <div class="card"><b>🚀 Demo to Live</b><p class="note">Preview mode switch screen only.</p></div>
+  <div class="card"><b>📅 Monthly Access</b><p class="note">Local demo status only.</p></div>
+  <div class="card"><b>⚙️ Background Session</b><p class="note">This demo stays available while the page is open.</p></div>
+  <div class="card"><b>🔄 Refresh Persistence</b><p class="note">Reopen this sample dashboard from the intro.</p></div>
+  <div class="card"><b>🔒 License Verification</b><p class="note">Demo access code: QX-DEMO</p></div>
+  <button class="back" onclick="show('intro')">BACK TO INTRO</button>
+ </div>
+</section>
+</main>
+<script>
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function verify(){const v=document.getElementById('code').value.trim();if(v.toUpperCase()==='QX-DEMO'){localStorage.setItem('qx_demo_activated','1');document.getElementById('license').textContent='DEMO LICENSE ACTIVE';show('dashboard');}else{document.getElementById('message').textContent='Demo code not accepted. Try QX-DEMO.';}}
+if(localStorage.getItem('qx_demo_activated')==='1'){document.getElementById('license').textContent='DEMO LICENSE ACTIVE';}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>
