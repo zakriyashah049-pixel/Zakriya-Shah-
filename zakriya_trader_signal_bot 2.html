@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zakriya Trader — Practice Signal Bot</title>
+<style>
+:root{color-scheme:dark;--bg:#080e1d;--panel:#111b31;--line:#263956;--green:#12c987;--red:#ff4968;--blue:#248dff;--muted:#9aabc5}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#080e1d,#101b31);color:#f4f7ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:16px}
+main{max-width:700px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 14px}
+h1{font-size:20px;margin:0}
+.pill{font-size:12px;color:#b8e8d8;background:#103b32;border:1px solid #17694f;border-radius:30px;padding:7px 10px}
+.panel{background:rgba(17,27,49,.96);border:1px solid var(--line);border-radius:17px;padding:14px;margin:12px 0;box-shadow:0 10px 28px #0003}
+.toprow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+select,button{font:inherit;border-radius:11px;border:1px solid var(--line);padding:12px;background:#0a1427;color:white}
+select{width:100%}
+.small{font-size:12px;color:var(--muted)}
+.signalwrap{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}
+.orb{width:112px;height:112px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:19px;letter-spacing:.5px;background:radial-gradient(circle at 35% 30%,#ff8395,#e51e4b 60%,#74152f);box-shadow:0 0 24px #f2355b55,inset 0 0 12px #ffffff33}
+.orb.buy{background:radial-gradient(circle at 35% 30%,#80ffd0,#05a86d 60%,#075c43);box-shadow:0 0 24px #12c98755}
+.orb.wait{background:radial-gradient(circle at 35% 30%,#a5b9d7,#526b91 60%,#253751);box-shadow:none}
+.signaltext strong{display:block;font-size:23px;margin:4px 0}
+.signaltext p{font-size:13px;color:var(--muted);line-height:1.4;margin:5px 0}
+canvas{width:100%;height:220px;background:#091326;border-radius:12px;display:block}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.metric{background:#0a1427;border:1px solid #1d2d48;border-radius:10px;padding:10px}
+.metric span{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.metric b{font-size:15px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+button.primary{background:linear-gradient(90deg,#0878ed,#20a0ff);border:0;font-weight:800}
+button.stop{background:#263751}
+.disclaimer{font-size:12px;line-height:1.45;color:#a9b8cc}
+@media(max-width:380px){.signalwrap{grid-template-columns:100px 1fr}.orb{width:94px;height:94px;font-size:16px}.metric b{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Zakriya Trader</h1><div class="small">1-Minute Signal Bot</div><span class="pill">PRACTICE ONLY</span></header>
+<section class="panel toprow">
+ <div><div class="small">ASSET (simulated)</div><select id="asset"><option>USD/JPY</option><option>EUR/USD</option><option>GBP/USD</option></select></div>
+ <div><div class="small">TIMEFRAME</div><select disabled><option>1 Minute</option></select></div>
+</section>
+<section class="panel">
+ <div class="signalwrap">
+  <div class="orb wait" id="orb">WAIT</div>
+  <div class="signaltext"><div class="small">LATEST PRACTICE SIGNAL</div><strong id="signal">WAIT</strong><p id="reason">Press Start to generate a simulated chart and indicator reading.</p><div class="small">Next refresh: <b id="countdown">—</b></div></div>
+ </div>
+</section>
+<section class="panel">
+ <div class="small" style="margin-bottom:9px">SIMULATED PRICE CHART</div>
+ <canvas id="chart" width="640" height="260"></canvas>
+ <div class="metrics">
+  <div class="metric"><span>LAST PRICE</span><b id="price">100.000</b></div>
+  <div class="metric"><span>EMA 9</span><b id="ema9">—</b></div>
+  <div class="metric"><span>EMA 21</span><b id="ema21">—</b></div>
+ </div>
+ <div class="metrics">
+  <div class="metric"><span>RSI 14</span><b id="rsi">—</b></div>
+  <div class="metric"><span>MODE</span><b>Paper</b></div>
+  <div class="metric"><span>TRADE TIMER</span><b>60 sec</b></div>
+ </div>
+ <div class="controls">
+  <button class="primary" id="start">START BOT</button>
+  <button class="stop" id="stop">STOP</button>
+ </div>
+</section>
+<section class="panel">
+ <b>What this demo does</b>
+ <p class="disclaimer">This is a visual practice simulator like the dashboard layout in your clip. It generates fictional prices on this device and displays an EMA/RSI-based practice label. It does not read Quotex, connect to a broker, place trades, or use real money. BUY/SELL labels are not reliable predictions and do not imply a winning trade.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let data=[],active=false,sec=0,loop=null;
+function ema(a,n){let k=2/(n+1),v=a[0];for(let i=1;i<a.length;i++)v=a[i]*k+v*(1-k);return v}
+function rsi(a,n=14){if(a.length<=n)return null;let g=0,l=0;for(let i=1;i<=n;i++){let d=a[i]-a[i-1];g+=Math.max(d,0);l+=Math.max(-d,0)}g/=n;l/=n;for(let i=n+1;i<a.length;i++){let d=a[i]-a[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n}return l===0?(g===0?50:100):100-100/(1+g/l)}
+function chart(){let c=$('chart'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);x.strokeStyle='#21334e';for(let i=1;i<5;i++){x.beginPath();x.moveTo(0,i*h/5);x.lineTo(w,i*h/5);x.stroke()}if(data.length<2)return;let lo=Math.min(...data),hi=Math.max(...data),pad=(hi-lo)*.18||.1;lo-=pad;hi+=pad;x.lineWidth=3;x.strokeStyle='#24c987';x.beginPath();data.forEach((v,i)=>{let px=i*w/(data.length-1),py=h-(v-lo)/(hi-lo)*h;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+function refresh(){let e9=ema(data,9),e21=ema(data,21),rv=rsi(data),last=data.at(-1);$('price').textContent=last.toFixed(5);$('ema9').textContent=e9.toFixed(5);$('ema21').textContent=e21.toFixed(5);$('rsi').textContent=rv===null?'—':rv.toFixed(1);
+let sig='WAIT',why='Indicators are mixed; practice rule says wait.',orb='wait';
+if(rv!==null&&e9>e21&&rv>52&&rv<70){sig='BUY';why='Simulated EMA trend is up and RSI is positive.';orb='buy'}
+else if(rv!==null&&e9<e21&&rv<48&&rv>30){sig='SELL';why='Simulated EMA trend is down and RSI is negative.';orb='sell'}
+$('signal').textContent=sig;$('reason').textContent=why;$('orb').textContent=sig;$('orb').className='orb '+orb;chart()}
+function tick(){let p=data.at(-1);data.push(Math.max(.1,p+(Math.random()-.49)*.11));if(data.length>65)data.shift();sec++;$('countdown').textContent=(60-sec%60)+'s';if(sec%60===0){refresh()}else{refresh()}}
+function start(){if(active)return;active=true;loop=setInterval(tick,1000);$('countdown').textContent='60s'}
+function stop(){active=false;if(loop)clearInterval(loop);loop=null;$('countdown').textContent='Paused'}
+function reset(){stop();data=Array.from({length:35},()=>100+(Math.random()-.5)*.25);sec=0;refresh();$('countdown').textContent='—'}
+$('start').onclick=start;$('stop').onclick=stop;$('asset').onchange=reset;reset();
+</script>
+</body>
+</html>
